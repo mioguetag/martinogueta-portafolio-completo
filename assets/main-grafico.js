@@ -25130,6 +25130,20 @@ var Tl = [
       dash: `12 5 0.1 5 0.1 5`,
       width: 1.8,
     },
+    {
+      id: `graphic`,
+      en: `Graphic design`,
+      es: `Diseño gráfico`,
+      dash: `6 3 6 10`,
+      width: 1.6,
+    },
+    {
+      id: `editorial`,
+      en: `Editorial`,
+      es: `Editorial`,
+      dash: `22 4 3 4`,
+      width: 1.3,
+    },
   ],
   El = 6,
   Dl = 600,
@@ -25392,7 +25406,7 @@ function Hl(e, { projects: t, lang: n, t: r, esc: i }) {
       ${s
         .map(
           ({ p: e, cats: t }) => `
-        <a class="map-node" href="#p-${e.slug}" data-slug="${e.slug}" data-cats="${t.join(` `)}"
+        <a class="map-node${e.href ? ` gr-node` : ``}" href="${e.href || `#p-${e.slug}`}" data-slug="${e.slug}" data-cats="${t.join(` `)}"
            aria-label="${i(e.n + ` ` + e.title)} — ${i(t.map((e) => a(o.get(e))).join(`, `))}">
           <img src="${e.images[0].src}" alt="" loading="lazy" decoding="async">
         </a>`,
@@ -25729,7 +25743,7 @@ function du() {
 function fu() {
   (Ul(),
     (Yl.innerHTML = `${Eu()}<section class="index map-sec" id="index"><h2 class="sr">${$(`index.map`)}</h2><div class="map" id="map-root"></div></section><section class="index list-sec" id="list"></section>${Gu()}${wu()}${Du()}`),
-    Hl(Kl(`#map-root`), { projects: e, lang: Wl, t: $, esc: ql }),
+    Hl(Kl(`#map-root`), { projects: grMapProjects(), lang: Wl, t: $, esc: ql }),
     pu(),
     Pu());
   let t = Kl(`#lab`);
@@ -25883,6 +25897,40 @@ function Su() {
         : t.hasAttribute(`data-swap`) &&
           (e.preventDefault(), location.replace(t.getAttribute(`href`))));
   }));
+// ---------- Mapa: proyectos del Index + proyectos gráficos ----------
+// Los que ya están en el Index suman las categorías "Diseño gráfico" (y "Editorial");
+// los que son solo gráficos entran como nodos nuevos que abren su ficha de la sección Gráfico.
+function grMapProjects() {
+  let s = new Map(GR.map((e) => [e.slug, e])),
+    r = e.map((e) => {
+      let t = s.get(e.slug);
+      if (!t) return e;
+      let n = [...(e.categories || [])];
+      return (
+        n.includes(`graphic`) || n.push(`graphic`),
+        t.cat === `editorial` && !n.includes(`editorial`) && n.push(`editorial`),
+        { ...e, categories: n }
+      );
+    });
+  for (let t of GR)
+    e.some((e) => e.slug === t.slug) ||
+      r.push({
+        slug: t.slug,
+        n: t.n,
+        title: t.title,
+        href: `#g-${t.slug}`,
+        images: [{ src: t.cover }],
+        categories: [
+          `graphic`,
+          t.cat === `editorial`
+            ? `editorial`
+            : t.cat === `museografia`
+              ? `exhibition`
+              : `identity`,
+        ],
+      });
+  return r;
+}
 // ---------- Sección Gráfico: grilla y ficha ----------
 function Gu() {
   return `
