@@ -24343,7 +24343,7 @@ var Fc = class e extends di {
     }
   },
   Ic = 1.35,
-  Lc = 30,
+  Lc = 40,
   Rc = ` .,:;1ilrtjfcvxzunoeas2347kpqbdhXYZUJCLQ06O9KAPRDH5NM8BW`,
   zc = `
   varying vec3 vN; varying vec3 vV; varying vec3 vObj;
@@ -25673,11 +25673,12 @@ try {
     container: Kl(`#stage`),
     pointerTarget: Xl,
     dock: Kl(`.dock`),
-    photos: e.map((e) => ({
+    photos: ix().map((e) => ({
       slug: e.slug,
       title: e.title,
       n: e.n,
       src: e.images[0].src,
+      href: e.href,
     })),
     onHover: (e, t) => {
       !e || !t
@@ -25687,7 +25688,8 @@ try {
           au.classList.add(`on`));
     },
     onSelect: (e) => {
-      location.hash = `p-` + e;
+      let t = ix().find((t) => t.slug === e);
+      location.hash = t && t.href ? t.href.slice(1) : `p-` + e;
     },
   });
 } catch {
