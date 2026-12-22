@@ -25624,6 +25624,26 @@ var GR = window.GR_DATA || [];
     "gr.back": `Gráfico`,
   }));
 var gf = `all`;
+// Index completo: los proyectos del Index + los que solo estaban en Gráfico (numerados a continuación).
+var IX = null;
+function ix() {
+  if (IX) return IX;
+  let k = e.length;
+  return (IX = [
+    ...e,
+    ...GR.filter((t) => !e.some((e) => e.slug === t.slug)).map((t, n) => ({
+      slug: t.slug,
+      n: String(k + n + 1).padStart(2, `0`),
+      title: t.title,
+      context: t.type,
+      role: t.text,
+      year: t.year,
+      type: `graphic`,
+      href: `#g-${t.slug}`,
+      images: [{ src: t.cover }],
+    })),
+  ]);
+}
 var Wl = `en`;
 try {
   Wl = localStorage.getItem(`mo-lang`) || `en`;
@@ -25677,21 +25697,21 @@ var ou = `all`,
   su = `list`,
   cu = sl();
 function lu(e) {
-  let t = `<b>${ql(e.title)} ↗</b><span>${ql(e.context)}</span><span>${ql(Gl(e.role))}</span><span>${e.year}</span>`;
+  let t = `<b>${ql(e.title)} ↗</b><span>${ql(Gl(e.context))}</span><span>${ql(Gl(e.role))}</span><span>${e.year}</span>`;
   return t + t + t;
 }
 function uu() {
   return (
-    e
+    ix()
       .filter((e) => ou === `all` || e.type === ou)
       .map(
         (e) => `
       <li>
-        <a class="row" href="#p-${e.slug}" data-slug="${e.slug}">
+        <a class="row" href="${e.href || `#p-${e.slug}`}" data-slug="${e.slug}">
           <span class="cells">
             <span class="num">${e.n}</span>
             <span class="title">${ql(e.title)}</span>
-            <span class="ctx">${ql(e.context)}</span>
+            <span class="ctx">${ql(Gl(e.context))}</span>
             <span class="role">${ql(Gl(e.role))}</span>
             <span class="year">${e.year}</span>
           </span>
@@ -25705,7 +25725,7 @@ function uu() {
       <li>
         <a class="row lab-row" href="#lab">
           <span class="cells">
-            <span class="num">10</span>
+            <span class="num">${String(ix().length + 1).padStart(2, `0`)}</span>
             <span class="title">Lab</span>
             <span class="ctx">${Wl === `es` ? `Trabajo propio` : `Own work`}</span>
             <span class="role">p5.js, TouchDesigner</span>
@@ -25717,7 +25737,7 @@ function uu() {
   );
 }
 function du() {
-  let t = e.filter((e) => ou === `all` || e.type === ou),
+  let t = ix().filter((e) => ou === `all` || e.type === ou),
     n = sl(),
     r = [];
   for (let e = 0, i = 0; e < t.length; i++) {
@@ -25730,7 +25750,7 @@ function du() {
     <div class="px-row">${e
       .map(
         (e) => `
-      <a class="px-tile" href="#p-${e.slug}" data-src="${e.images[0].src}">
+      <a class="px-tile" href="${e.href || `#p-${e.slug}`}" data-src="${e.images[0].src}">
         <span class="px-cap"><span class="num">${e.n}</span> ${ql(e.title)}</span>
       </a>`,
       )
@@ -25758,7 +25778,7 @@ function fu() {
 }
 function pu() {
   let t = [`light`, `space`, `graphic`, `data`],
-    n = (t) => e.filter((e) => e.type === t).length,
+    n = (t) => ix().filter((e) => e.type === t).length,
     r = Kl(`#list`);
   r &&
     ((r.innerHTML = `
@@ -25791,7 +25811,7 @@ function pu() {
     su === `pixels` && ol(r),
     nu &&
       r.querySelectorAll(`.row[data-slug]`).forEach((t) => {
-        let n = e.find((e) => e.slug === t.dataset.slug);
+        let n = ix().find((e) => e.slug === t.dataset.slug);
         (t.addEventListener(`pointerenter`, () => {
           ((Ql.src = n.images[0].src), Zl.classList.add(`on`));
         }),
@@ -25916,7 +25936,7 @@ function grMapProjects() {
     e.some((e) => e.slug === t.slug) ||
       r.push({
         slug: t.slug,
-        n: t.n,
+        n: (ix().find((e) => e.slug === t.slug) || t).n,
         title: t.title,
         href: `#g-${t.slug}`,
         images: [{ src: t.cover }],
@@ -26175,7 +26195,7 @@ function ku() {
     document.querySelectorAll(`[data-t]`).forEach((e) => {
       e.textContent = $(e.dataset.t);
     }),
-    (Kl(`.count`).textContent = `(${e.length + 1})`),
+    (Kl(`.count`).textContent = `(${ix().length + 1})`),
     (Kl(`.lang`).innerHTML =
       Wl === `en` ? `<b>EN</b> / ES` : `EN / <b>ES</b>`));
 }
